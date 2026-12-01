@@ -27,6 +27,14 @@ const uint8_t LED_ANODE = A0;
 const uint8_t LED_CATHODE = A1;
 bool ledOn = false;
 
+// Passive piezo buzzer on D8 (+ to D8, - to GND, optional 100-220 ohm series resistor).
+// tone() uses Timer2 and with a duration it returns immediately (non-blocking).
+const uint8_t BUZZER_PIN = 8;
+
+void beep(unsigned int freq, unsigned long ms) {
+  tone(BUZZER_PIN, freq, ms);
+}
+
 const uint8_t REQ_LEN = 24;  // max number of HTTP request line characters kept
 
 // Draw a line padded to the full 16 columns (overwrites any previous content).
@@ -66,7 +74,7 @@ void drawStatus() {
   switch (Ethernet.linkStatus()) {
     case LinkON:  link = PSTR("UP");   break;
     case LinkOFF: link = PSTR("DOWN"); break;
-    default:      link = PSTR("?");    break;
+    default:      link = PSTR("n/a");  break;  // W5100 cannot report link status
   }
   snprintf_P(line, sizeof(line), PSTR("Link: %S"), link);
   oledLine(5, line);
@@ -79,6 +87,7 @@ void drawStatus() {
 }
 
 void setLed(bool on) {
+  if (statusReady && on != ledOn) beep(on ? 2000 : 1000, 80);  // high = ON, low = OFF
   ledOn = on;
   digitalWrite(LED_ANODE, on ? HIGH : LOW);
   if (statusReady) drawStatus();  // show the new LED state immediately
@@ -95,6 +104,7 @@ void setup() {
 
   pinMode(LED_ANODE, OUTPUT);
   pinMode(LED_CATHODE, OUTPUT);
+  pinMode(BUZZER_PIN, OUTPUT);
   digitalWrite(LED_CATHODE, LOW);
   setLed(false);
 
@@ -124,8 +134,14 @@ void setup() {
     Serial.println(F("DHCP failed, using static IP"));
     Ethernet.begin(mac, fallbackIp);
     usingDhcp = false;
+    beep(400, 400);  // one long low beep: static IP fallback
+    delay(450);
   } else {
     usingDhcp = true;
+    beep(2000, 80);  // two short high beeps: DHCP OK
+    delay(150);
+    beep(2000, 80);
+    delay(100);
   }
 
   if (Ethernet.linkStatus() == LinkOFF) {

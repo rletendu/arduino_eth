@@ -30,6 +30,7 @@ The whole firmware is a single file, [src/main.cpp](src/main.cpp), using the Ard
 
 - The shield uses SPI (pins 11/12/13) with CS on pin 10; pin 4 is the SD card CS. Don't use these pins for anything else.
 - The LED is wired between A0 (anode, driven HIGH) and A1 (cathode, held LOW), with a series resistor.
+- A passive piezo buzzer is on D8 (to GND), driven with non-blocking `tone()` through `beep()`: two short high beeps when DHCP succeeds, one long low beep on static-IP fallback, and a high/low beep when the LED turns ON/OFF (`setLed()`, only once `statusReady` and only on a state change). `tone()` uses Timer2, which disables PWM on pins 3 and 11 (11 is only SPI MOSI here, so it is fine). Avoid pin 2 (W5100 INT jumper on some shields).
 - The OLED uses I2C on A4 (SDA) / A5 (SCL), address 0x3C. Avoid SPI displays: they would conflict with the Ethernet shield's bus. RAM is tight (~1 KB static used of 2 KB), and so is flash (~77%); avoid adding a frame-buffer display library (e.g. Adafruit SSD1306 needs a 1 KB buffer).
 - The UNO has 2 KB of RAM: keep string literals wrapped in `F()` (as the existing code does) so they stay in flash.
 - `setup()` blocks on `while (!Serial)`; the MAC address in the code must be unique on the network.
