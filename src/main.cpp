@@ -27,9 +27,10 @@ const uint8_t LED_ANODE = A0;
 const uint8_t LED_CATHODE = A1;
 bool ledOn = false;
 
-// Passive piezo buzzer on D8 (+ to D8, - to GND, optional 100-220 ohm series resistor).
+// Passive piezo buzzer on D3 (+ to D3, - to GND, optional 100-220 ohm series resistor).
 // tone() uses Timer2 and with a duration it returns immediately (non-blocking).
-const uint8_t BUZZER_PIN = 8;
+// Pin 3 loses its PWM while tone() is used, so it costs nothing to dedicate it to the buzzer.
+const uint8_t BUZZER_PIN = 3;
 
 void beep(unsigned int freq, unsigned long ms) {
   tone(BUZZER_PIN, freq, ms);

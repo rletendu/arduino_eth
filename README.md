@@ -11,7 +11,7 @@ The LED is wired between pins A0 (anode, +) and A1 (cathode), with a series resi
 
 A 0.96" SSD1306 128x64 OLED (I2C, address 0x3C) shows the status: chip, DHCP/static, IP address, link state, LED state and uptime. Wire it as VCC -> 5V, GND -> GND, SDA -> A4, SCL -> A5. The link state reads `n/a` on a W5100 shield, because that chip cannot report it (only the W5200/W5500 can).
 
-A passive piezo buzzer gives audible feedback. Wire it as + -> D8, - -> GND (an optional 100-220 ohm series resistor lowers the volume). It plays two short high beeps when DHCP succeeds, one long low beep when falling back to the static IP, and a high beep (LED on) or a low beep (LED off) when the LED changes state.
+A passive piezo buzzer gives audible feedback. Wire it as + -> D3, - -> GND (an optional 100-220 ohm series resistor lowers the volume). It plays two short high beeps when DHCP succeeds, one long low beep when falling back to the static IP, and a high beep (LED on) or a low beep (LED off) when the LED changes state.
 
 ## Commands
 ```
